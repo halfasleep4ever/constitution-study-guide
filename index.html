@@ -2,34 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f4ef">
-<title>Constitution Study Guide · Mix a set</title>
+<meta name="theme-color" content="#ffffff">
+<title>2026 Constitution</title>
 <style>
-:root{color-scheme:light;--ink:#20241f;--muted:#62685f;--line:#d9ddd4;--paper:#f5f4ef;--green:#1e5b43;--pale:#e8eee8}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 22px 64px}header{margin-bottom:28px} .eyebrow{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:750}h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.045em;line-height:1.05;margin:9px 0 12px}header p{color:var(--muted);margin:0;max-width:600px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px #2633220a}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}.toolbar strong{font-size:.95rem}.text-button{border:0;background:none;color:var(--green);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px}
-.choices{display:grid;gap:9px;padding:16px 0}.choice{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;transition:background .15s,border-color .15s}.choice:hover{background:#f8faf7;border-color:#9bab9d}.choice:has(input:checked){background:var(--pale);border-color:#78927f}.choice input{width:19px;height:19px;accent-color:var(--green);flex:none}.choice span{font-weight:650}.summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:17px 0 14px;color:var(--muted)}.summary b{color:var(--ink);font-size:1.1rem}.download{display:block;width:100%;border-radius:11px;background:var(--green);color:white;text-decoration:none;text-align:center;font:inherit;font-weight:750;padding:14px 18px;cursor:pointer}.download:hover{background:#164631}.download.disabled{opacity:.45;cursor:not-allowed;pointer-events:none}.note{font-size:.88rem;color:var(--muted);margin:14px 2px 0}.status{min-height:1.4em;color:var(--green);font-size:.9rem;margin:10px 2px 0}
-@media(max-width:480px){main{padding:32px 15px}.panel{padding:16px}.summary{align-items:center}}
+:root{color-scheme:light;--page:oklch(1 0 0);--ink:oklch(.22 .008 265);--muted:oklch(.47 .008 265);--line:oklch(.87 .006 265);--selected:oklch(.95 .003 265);--button:oklch(.22 .008 265);--button-text:oklch(1 0 0)}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:650px;margin:0 auto;padding:52px 24px 64px}h1{font-size:clamp(1.8rem,6vw,2.4rem);letter-spacing:-.04em;line-height:1.1;margin:0 0 28px;font-weight:720}.tools{display:flex;justify-content:flex-end;gap:16px;padding:0 0 8px}.text-button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;padding:4px;cursor:pointer}.choices{border-top:1px solid var(--line)}.choice{display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--line);padding:15px 12px;cursor:pointer;transition:background-color .12s}.choice:hover{background:var(--selected)}.choice input{width:19px;height:19px;margin:0;accent-color:var(--button);flex:none}.choice span{font-weight:550}.summary{display:flex;justify-content:flex-end;color:var(--muted);font-size:.9rem;padding:15px 2px}.play{display:block;width:100%;border:0;border-radius:4px;background:var(--button);color:var(--button-text);text-decoration:none;text-align:center;font:inherit;font-weight:650;padding:13px 18px;cursor:pointer}.play:hover:not(.disabled){filter:brightness(.88)}.play.disabled{opacity:.38;pointer-events:none}.status{font-size:.85rem;color:var(--muted);margin:9px 0 0;min-height:1.2em}@media(max-width:480px){main{padding:34px 18px 48px}}
 </style>
 </head>
 <body><main>
-<header><div class="eyebrow">2026 Constitution Test</div><h1>Build your own practice set</h1><p>Choose any mix of topics, then play its saved Blooket set.</p></header>
-<section class="panel" aria-label="Choose study topics">
-<div class="toolbar"><strong id="selection-label">Choose topics</strong><div><button class="text-button" id="all" type="button">Select all</button><button class="text-button" id="clear" type="button">Clear</button></div></div>
-<div class="choices" id="choices"></div>
-<div class="summary"><span id="selected-count">No topics selected</span><b id="question-count">0 questions</b></div>
-<a class="download disabled" id="play" href="#" aria-disabled="true">Play selected in Blooket</a>
+<h1>2026 Constitution</h1>
+<div class="tools"><button class="text-button" id="all" type="button">Select all</button><button class="text-button" id="clear" type="button">Clear</button></div>
+<div class="choices" id="choices" aria-label="Study topics"></div>
+<div class="summary" id="question-count" aria-live="polite"></div>
+<a class="play disabled" id="play" href="#" aria-disabled="true">Play selected</a>
 <p class="status" id="status" role="status" aria-live="polite"></p>
-</section>
-<p class="note">Each combination opens its matching Blooket set in Solo mode. Select all topics for the complete study guide set.</p>
 </main>
 <script>
 let categories=[],setIds={};
-const choices=document.querySelector('#choices'),count=document.querySelector('#question-count'),selected=document.querySelector('#selected-count'),play=document.querySelector('#play'),status=document.querySelector('#status');
-function chosenIndices(){return [...choices.querySelectorAll('input:checked')].map(input=>Number(input.value))}
-function refresh(){const indices=chosenIndices(),mask=indices.reduce((m,i)=>m|(1<<i),0),total=indices.reduce((n,i)=>n+categories[i].cards.length,0),id=setIds[mask];count.textContent=`${total} question${total===1?'':'s'}`;selected.textContent=indices.length?`${indices.length} topic${indices.length===1?'':'s'} selected`:'No topics selected';document.querySelector('#selection-label').textContent=indices.length?'Your mix':'Choose topics';if(id){play.href=`https://play.blooket.com/solo?id=${id}`;play.target='_blank';play.rel='noopener';play.classList.remove('disabled');play.setAttribute('aria-disabled','false');play.textContent='Play selected in Blooket';}else{play.href='#';play.removeAttribute('target');play.classList.add('disabled');play.setAttribute('aria-disabled','true');play.textContent=indices.length?'Preparing this Blooket set…':'Choose topics to play';}}
-Promise.all([fetch('./questions.json').then(r=>{if(!r.ok)throw Error('Question data unavailable');return r.json()}),fetch('./set_ids.json').then(r=>{if(!r.ok)throw Error('Set links unavailable');return r.json()})]).then(([data,ids])=>{categories=data;setIds=ids;choices.innerHTML=data.map((c,i)=>`<label class="choice"><input type="checkbox" value="${i}"><span>${c.name}</span></label>`).join('');choices.addEventListener('change',refresh);refresh()}).catch(()=>{status.textContent='The study sets could not be loaded. Refresh the page and try again.'});
-document.querySelector('#all').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(i=>i.checked=true);refresh()});
-document.querySelector('#clear').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(i=>i.checked=false);refresh()});
+const choices=document.querySelector('#choices'),count=document.querySelector('#question-count'),play=document.querySelector('#play'),status=document.querySelector('#status');
+function refresh(){const selected=[...choices.querySelectorAll('input:checked')].map(input=>Number(input.value)),mask=selected.reduce((m,i)=>m|(1<<i),0),total=selected.reduce((n,i)=>n+categories[i].cards.length,0),id=setIds[mask];count.textContent=selected.length?`${total} question${total===1?'':'s'}`:'';if(id){play.href=`https://play.blooket.com/solo?id=${id}`;play.target='_blank';play.rel='noopener';play.classList.remove('disabled');play.setAttribute('aria-disabled','false');}else{play.href='#';play.removeAttribute('target');play.classList.add('disabled');play.setAttribute('aria-disabled','true');}status.textContent=selected.length&&!id?'This combination is unavailable. Refresh and try again.':''}
+Promise.all([fetch('./questions.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('./set_ids.json').then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([data,ids])=>{categories=data;setIds=ids;choices.innerHTML=data.map((c,i)=>`<label class="choice"><input type="checkbox" value="${i}"><span>${c.name}</span></label>`).join('');choices.addEventListener('change',refresh);refresh()}).catch(()=>{status.textContent='Could not load study sets. Refresh the page.'});
+document.querySelector('#all').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(i=>i.checked=true);refresh()});document.querySelector('#clear').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(i=>i.checked=false);refresh()});
 </script></body></html>
