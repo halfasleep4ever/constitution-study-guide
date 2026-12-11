@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f5f6">
+<title>GIF Layout Editor</title>
+<style>
+:root{color-scheme:light;--ink:#202124;--muted:#60656c;--line:#d7d9dd;--panel:#f4f5f6;--white:#fff;--blue:#2457d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--panel);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:1.05rem;margin:0}header a{color:inherit;font-size:.9rem}
+.workspace{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.panel{padding:20px;background:#fff;border-right:1px solid var(--line)}
+.panel h2{font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;margin:0 0 12px}
+.help{color:var(--muted);font-size:.84rem;margin:0 0 18px}
+.file-list{display:grid;gap:6px;margin:0 0 22px}
+.file-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.pick{width:100%;text-align:left;padding:8px 9px;background:#fff;border:1px solid transparent;border-radius:5px;color:var(--ink);font:inherit;cursor:pointer}
+.pick:hover,.pick[aria-pressed=true]{border-color:#98addf;background:#f1f5ff}
+.file-row a{font-size:.78rem;color:#1a4db3;white-space:nowrap}
+.controls{border-top:1px solid var(--line);padding-top:17px}
+.control{margin:0 0 14px}
+.control label{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;font-weight:600;margin-bottom:5px}
+.control input{width:100%;accent-color:var(--blue)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.actions button{border:1px solid #202124;border-radius:5px;padding:9px 8px;background:#202124;color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.actions .light{background:#fff;color:#202124}
+.notice{min-height:22px;color:var(--muted);font-size:.8rem;margin-top:10px}
+.preview-wrap{min-width:0;padding:24px;overflow:auto}
+.preview-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;max-width:1000px;margin:0 auto 10px;color:var(--muted);font-size:.8rem}
+.board{position:relative;isolation:isolate;width:min(100%,1000px);aspect-ratio:1000/760;margin:0 auto;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px #0000000e;overflow:hidden;touch-action:none}
+.topic-content{position:absolute;z-index:3;left:17%;top:13%;width:66%;pointer-events:none}
+.topic-content h2{font-size:clamp(18px,3vw,32px);letter-spacing:-.035em;line-height:1.1;margin:0 0 17px}
+.topic-tools{display:flex;justify-content:flex-end;gap:14px;padding-bottom:7px;font-size:clamp(10px,1.3vw,14px);text-decoration:underline}
+.topic-list{border-top:1px solid #d7d9dd}
+.topic{display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 10px;border-bottom:1px solid #d7d9dd;background:#ffffffa6;font-size:clamp(12px,1.6vw,16px);font-weight:600;text-shadow:0 1px 2px #fff}
+.topic input{width:18px;height:18px;margin:0;accent-color:#202124;flex:none}
+.play-sample{margin-top:14px;padding:11px;text-align:center;background:#202124;color:white;border-radius:4px;font-weight:650;font-size:clamp(12px,1.5vw,16px)}
+.item{position:absolute;z-index:2;touch-action:none;cursor:grab;user-select:none;outline:0}
+.item:active{cursor:grabbing}
+.item img{display:block;width:100%;height:auto;max-width:none;pointer-events:none;opacity:.9}
+.item.selected{z-index:4;filter:drop-shadow(0 0 2px #2457d6)}
+.item.selected img{outline:2px solid #2457d6;outline-offset:1px}
+.resize{position:absolute;right:-8px;bottom:-8px;width:17px;height:17px;border:2px solid white;border-radius:4px;background:#2457d6;box-shadow:0 0 0 1px #2457d6;cursor:nwse-resize;touch-action:none}
+.item:not(.selected) .resize{display:none}
+.stage-hint{max-width:1000px;margin:9px auto 0;color:var(--muted);font-size:.82rem}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.panel{border-right:0;border-bottom:1px solid var(--line)}.file-list{grid-template-columns:1fr 1fr}.preview-wrap{padding:16px 10px}.topic-content{left:12%;width:76%;top:10%}.topic{min-height:38px}}
+@media(max-width:480px){header{align-items:flex-start;padding:13px 15px}.panel{padding:16px}.preview-wrap{padding:12px 6px}.file-list{grid-template-columns:1fr}.stage-hint{padding:0 8px}.topic-content{left:7%;width:86%;top:8%}.topic{min-height:31px;padding:4px 6px;gap:6px}.topic input{width:14px;height:14px}}
+</style>
+</head>
+<body>
+<header><h1>GIF Layout Editor</h1><a href="./">Back to the study page</a></header>
+<div class="workspace">
+<aside class="panel">
+<h2>Seven GIFs</h2>
+<p class="help">Drag a GIF to move it. Drag its blue corner to resize. Click a name to select an image, then use the sliders for precise placement. Your layout saves in this browser.</p>
+<div class="file-list" id="file-list"></div>
+<div class="controls">
+<h2 id="selected-name">Select an image</h2>
+<div class="control"><label for="x">Left <output id="x-out">—</output></label><input id="x" type="range" min="0" max="90" value="0" disabled></div>
+<div class="control"><label for="y">Top <output id="y-out">—</output></label><input id="y" type="range" min="0" max="90" value="0" disabled></div>
+<div class="control"><label for="w">Width <output id="w-out">—</output></label><input id="w" type="range" min="8" max="70" value="20" disabled></div>
+<div class="actions"><button id="reset" class="light" type="button">Reset layout</button><button id="download-layout" type="button">Download layout</button></div>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+</div>
+</aside>
+<main class="preview-wrap">
+<div class="preview-head"><span>Page preview</span><span>Drag and resize the GIFs</span></div>
+<div class="board" id="board" aria-label="Study page preview with draggable animated GIFs">
+<div class="topic-content">
+<h2>2026 Constitution</h2>
+<div class="topic-tools"><span>Select all</span><span>Clear</span></div>
+<div class="topic-list">
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Pre-Constitution</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Legislative Branch</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Executive Branch</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Judicial Branch</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Articles IV-VI</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Bill of Rights</span></div>
+<div class="topic"><input type="checkbox" tabindex="-1"><span>Vocabulary</span></div>
+</div>
+<div class="play-sample">Play selected</div>
+</div>
+</div>
+<p class="stage-hint">The white topic rows sit over the GIF layer, like the study page. Select an image to bring it forward while you edit it.</p>
+</main>
+</div>
+<script>
+const files=[
+  {name:'Bald Baby',file:'bald-baby.gif',x:2,y:2,w:22},
+  {name:'T Dancing',file:'t-dancing.gif',x:76,y:1,w:20},
+  {name:'Angry Birds Listening',file:'angry-birds-listening.gif',x:1,y:36,w:25},
+  {name:'Spider-Man Blaming',file:'spiderman-blaming.gif',x:76,y:31,w:22},
+  {name:'Lemme Think',file:'lemme-think.gif',x:4,y:70,w:19},
+  {name:'Hands Up Cinema',file:'hands-up-cinema.gif',x:77,y:67,w:21},
+  {name:'Shiba Inu Funny Memes',file:'shiba-inu-funny-memes.gif',x:39,y:77,w:19}
+];
+const board=document.querySelector('#board'),list=document.querySelector('#file-list'),ranges={x:document.querySelector('#x'),y:document.querySelector('#y'),w:document.querySelector('#w')};
+let selected=-1,drag=null;
+let positions=(()=>{try{const saved=JSON.parse(localStorage.getItem('parker-gif-layout')||'null');return Array.isArray(saved)&&saved.length===files.length?saved:files.map(({x,y,w})=>({x,y,w}))}catch{return files.map(({x,y,w})=>({x,y,w}))}})();
+const items=[];
+function render(){
+  list.innerHTML='';
+  for(let i=0;i<files.length;i++){
+    const row=document.createElement('div');row.className='file-row';
+    const pick=document.createElement('button');pick.className='pick';pick.type='button';pick.textContent=files[i].name;pick.setAttribute('aria-pressed',String(selected===i));pick.addEventListener('click',()=>select(i));
+    const link=document.createElement('a');link.href=`./assets/gifs/${files[i].file}`;link.download=files[i].file;link.textContent='Download';
+    row.append(pick,link);list.append(row);
+  }
+  document.querySelectorAll('.item').forEach(el=>el.remove());
+  items.length=0;
+  files.forEach((file,i)=>{
+    const el=document.createElement('div');el.className='item';el.dataset.index=i;el.tabIndex=0;el.setAttribute('role','group');el.setAttribute('aria-label',`${file.name}; drag to move, use arrow keys to nudge`);
+    const img=document.createElement('img');img.src=`./assets/gifs/${file.file}`;img.alt='';img.draggable=false;
+    const handle=document.createElement('button');handle.type='button';handle.className='resize';handle.setAttribute('aria-label',`Resize ${file.name}`);handle.tabIndex=-1;
+    el.append(img,handle);board.append(el);items.push(el);
+    el.addEventListener('pointerdown',e=>beginPointer(e,i,e.target===handle));
+    el.addEventListener('click',()=>select(i));
+    el.addEventListener('keydown',e=>{const step=e.shiftKey?5:1;const p=positions[i];if(e.key==='ArrowLeft')p.x=Math.max(0,p.x-step);else if(e.key==='ArrowRight')p.x=Math.min(100-p.w,p.x+step);else if(e.key==='ArrowUp')p.y=Math.max(0,p.y-step);else if(e.key==='ArrowDown')p.y=Math.min(95,p.y+step);else return;e.preventDefault();select(i);apply(i);saveLocal()});
+    apply(i);
+  });
+  select(selected<0?0:selected);
+}
+function apply(i){const p=positions[i],el=items[i];if(!el)return;el.style.left=`${p.x}%`;el.style.top=`${p.y}%`;el.style.width=`${p.w}%`;el.classList.toggle('selected',i===selected);}
+function select(i){selected=i;items.forEach((el,n)=>el.classList.toggle('selected',n===i));document.querySelectorAll('.pick').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));if(i<0)return;document.querySelector('#selected-name').textContent=files[i].name;for(const k of ['x','y','w'])ranges[k].disabled=false;syncControls()}
+function syncControls(){if(selected<0)return;const p=positions[selected];for(const k of ['x','y','w']){ranges[k].value=p[k];document.querySelector(`#${k}-out`).value=`${p[k]}%`}}
+function saveLocal(){try{localStorage.setItem('parker-gif-layout',JSON.stringify(positions))}catch{};syncControls()}
+function beginPointer(e,i,resizing){e.preventDefault();e.stopPropagation();select(i);const rect=board.getBoundingClientRect();drag={i,resizing,startX:e.clientX,startY:e.clientY,startW:positions[i].w,startLeft:positions[i].x,startTop:positions[i].y,rect};items[i].setPointerCapture(e.pointerId)}
+function movePointer(e){if(!drag)return;const dx=(e.clientX-drag.startX)/drag.rect.width*100,dy=(e.clientY-drag.startY)/drag.rect.height*100,p=positions[drag.i];if(drag.resizing)p.w=Math.max(8,Math.min(70,drag.startW+dx));else{p.x=Math.max(0,Math.min(100-p.w,drag.startLeft+dx));p.y=Math.max(0,Math.min(95,drag.startTop+dy))}apply(drag.i);saveLocal()}
+function endPointer(){drag=null}
+window.addEventListener('pointermove',movePointer);window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
+for(const k of ['x','y','w'])ranges[k].addEventListener('input',()=>{if(selected<0)return;positions[selected][k]=Number(ranges[k].value);apply(selected);syncControls();saveLocal()});
+document.querySelector('#reset').addEventListener('click',()=>{positions=files.map(({x,y,w})=>({x,y,w}));try{localStorage.removeItem('parker-gif-layout')}catch{};items.forEach((_,i)=>apply(i));select(0);document.querySelector('#notice').textContent='Default layout restored.'});
+document.querySelector('#download-layout').addEventListener('click',()=>{const data={stage:'study-picker',images:files.map((f,i)=>({file:f.file,...positions[i]}))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='parker-gif-layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector('#notice').textContent='Layout downloaded as JSON.'});
+render();
+</script>
+</body>
+</html>
