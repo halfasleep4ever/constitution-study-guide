@@ -59,9 +59,9 @@ header h1{font-size:1.05rem;margin:0}header a{color:inherit;font-size:.9rem}
 <div class="file-list" id="file-list"></div>
 <div class="controls">
 <h2 id="selected-name">Select an image</h2>
-<div class="control"><label for="x">Left <output id="x-out">—</output></label><input id="x" type="range" min="0" max="90" value="0" disabled></div>
-<div class="control"><label for="y">Top <output id="y-out">—</output></label><input id="y" type="range" min="0" max="90" value="0" disabled></div>
-<div class="control"><label for="w">Width <output id="w-out">—</output></label><input id="w" type="range" min="8" max="70" value="20" disabled></div>
+<div class="control"><label for="x">Left <output id="x-out">—</output></label><input id="x" type="range" min="0" max="90" step="0.1" value="0" disabled></div>
+<div class="control"><label for="y">Top <output id="y-out">—</output></label><input id="y" type="range" min="0" max="90" step="0.1" value="0" disabled></div>
+<div class="control"><label for="w">Width <output id="w-out">—</output></label><input id="w" type="range" min="8" max="70" step="0.1" value="20" disabled></div>
 <div class="actions"><button id="reset" class="light" type="button">Reset layout</button><button id="download-layout" type="button">Download layout</button></div>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 </div>
@@ -99,7 +99,8 @@ const files=[
 ];
 const board=document.querySelector('#board'),list=document.querySelector('#file-list'),ranges={x:document.querySelector('#x'),y:document.querySelector('#y'),w:document.querySelector('#w')};
 let selected=-1,drag=null;
-let positions=(()=>{try{const saved=JSON.parse(localStorage.getItem('parker-gif-layout')||'null');return Array.isArray(saved)&&saved.length===files.length?saved:files.map(({x,y,w})=>({x,y,w}))}catch{return files.map(({x,y,w})=>({x,y,w}))}})();
+const round=n=>Math.round(Number(n)*10)/10;
+let positions=(()=>{try{const saved=JSON.parse(localStorage.getItem('parker-gif-layout')||'null');return Array.isArray(saved)&&saved.length===files.length?saved.map(p=>({x:round(p.x),y:round(p.y),w:round(p.w)})):files.map(({x,y,w})=>({x,y,w}))}catch{return files.map(({x,y,w})=>({x,y,w}))}})();
 const items=[];
 function render(){
   list.innerHTML='';
@@ -125,10 +126,10 @@ function render(){
 }
 function apply(i){const p=positions[i],el=items[i];if(!el)return;el.style.left=`${p.x}%`;el.style.top=`${p.y}%`;el.style.width=`${p.w}%`;el.classList.toggle('selected',i===selected);}
 function select(i){selected=i;items.forEach((el,n)=>el.classList.toggle('selected',n===i));document.querySelectorAll('.pick').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));if(i<0)return;document.querySelector('#selected-name').textContent=files[i].name;for(const k of ['x','y','w'])ranges[k].disabled=false;syncControls()}
-function syncControls(){if(selected<0)return;const p=positions[selected];for(const k of ['x','y','w']){ranges[k].value=p[k];document.querySelector(`#${k}-out`).value=`${p[k]}%`}}
+function syncControls(){if(selected<0)return;const p=positions[selected];for(const k of ['x','y','w']){ranges[k].value=p[k];document.querySelector(`#${k}-out`).value=`${Number(p[k]).toFixed(1).replace(/\.0$/,'')}%`}}
 function saveLocal(){try{localStorage.setItem('parker-gif-layout',JSON.stringify(positions))}catch{};syncControls()}
 function beginPointer(e,i,resizing){e.preventDefault();e.stopPropagation();select(i);const rect=board.getBoundingClientRect();drag={i,resizing,startX:e.clientX,startY:e.clientY,startW:positions[i].w,startLeft:positions[i].x,startTop:positions[i].y,rect};items[i].setPointerCapture(e.pointerId)}
-function movePointer(e){if(!drag)return;const dx=(e.clientX-drag.startX)/drag.rect.width*100,dy=(e.clientY-drag.startY)/drag.rect.height*100,p=positions[drag.i];if(drag.resizing)p.w=Math.max(8,Math.min(70,drag.startW+dx));else{p.x=Math.max(0,Math.min(100-p.w,drag.startLeft+dx));p.y=Math.max(0,Math.min(95,drag.startTop+dy))}apply(drag.i);saveLocal()}
+function movePointer(e){if(!drag)return;const dx=(e.clientX-drag.startX)/drag.rect.width*100,dy=(e.clientY-drag.startY)/drag.rect.height*100,p=positions[drag.i];if(drag.resizing)p.w=round(Math.max(8,Math.min(70,drag.startW+dx)));else{p.x=round(Math.max(0,Math.min(100-p.w,drag.startLeft+dx)));p.y=round(Math.max(0,Math.min(95,drag.startTop+dy)))}apply(drag.i);saveLocal()}
 function endPointer(){drag=null}
 window.addEventListener('pointermove',movePointer);window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
 for(const k of ['x','y','w'])ranges[k].addEventListener('input',()=>{if(selected<0)return;positions[selected][k]=Number(ranges[k].value);apply(selected);syncControls();saveLocal()});
